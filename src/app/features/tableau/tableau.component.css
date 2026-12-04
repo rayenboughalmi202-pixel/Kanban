@@ -1,0 +1,219 @@
+/* Page Tableau : formulaire rapide, filtres et board Kanban. */
+
+.quick-add {
+  margin-bottom: 16px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 2fr 2fr 1fr 1fr 1fr auto;
+  gap: 12px;
+  align-items: end;
+}
+
+.form-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.filters {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.filters .search {
+  flex: 1;
+  min-width: 200px;
+}
+
+.filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.filters .search input {
+  width: 100%;
+}
+
+.filter-count {
+  margin-left: auto;
+  font-size: 13px;
+  color: #64748b;
+}
+
+/* --- Board --- */
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.column {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 12px;
+  min-height: 320px;
+}
+
+.column-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 6px 12px;
+}
+
+.column-header h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.counter {
+  background: #2563eb;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  min-width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+}
+
+/* --- Cartes de tâches --- */
+.task-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+  padding: 14px;
+  margin-bottom: 10px;
+  cursor: grab;
+  transition:
+    box-shadow 0.15s ease,
+    transform 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.task-card:hover {
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.14);
+  border-color: #cbd5e1;
+  transform: translateY(-1px);
+}
+
+.task-card:active {
+  cursor: grabbing;
+}
+
+.task-card h3 {
+  margin: 10px 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.task-desc {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.task-top {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.task-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+  color: #64748b;
+  margin-bottom: 8px;
+}
+
+.task-link {
+  font-size: 13px;
+  font-weight: 600;
+  color: #2563eb;
+  text-decoration: none;
+}
+
+.task-link:hover {
+  text-decoration: underline;
+}
+
+.task-done h3 {
+  text-decoration: line-through;
+  color: #64748b;
+}
+
+.empty {
+  text-align: center;
+  padding: 20px 8px;
+}
+
+/* Styles du glisser-déposer CDK : la carte suivie par la souris et l'emplacement vide. */
+.cdk-drag-preview {
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.28);
+  border-radius: 12px;
+  transform: rotate(1.5deg);
+}
+
+.cdk-drag-placeholder {
+  background: #dbeafe;
+  border: 2px dashed #93c5fd;
+  border-radius: 12px;
+  opacity: 1;
+  box-shadow: none;
+}
+
+.cdk-drag-placeholder > * {
+  visibility: hidden;
+}
+
+.cdk-drop-list-dragging .task-card:not(.cdk-drag-placeholder) {
+  transition: transform 0.2s ease;
+}
+
+@media (max-width: 960px) {
+  .form-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* Sur écran étroit, le board défile horizontalement. */
+  .board {
+    display: flex;
+    overflow-x: auto;
+    padding-bottom: 8px;
+  }
+
+  .column {
+    flex: 0 0 300px;
+    min-height: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+}

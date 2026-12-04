@@ -1,0 +1,76 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h1>Statistiques</h1>
+      <p class="subtitle">Un aperçu rapide de l'avancement du projet.</p>
+    </div>
+    <a class="btn btn-secondary" routerLink="/tableau">Retour au tableau</a>
+  </header>
+
+  @if (erreurMessage()) {
+    <p class="alert alert-error" role="alert">{{ erreurMessage() }}</p>
+  }
+
+  @if (chargement()) {
+    <p class="loading">Chargement des statistiques…</p>
+  } @else {
+    <!-- Chiffres clés -->
+    <div class="stat-grid">
+      <div class="card stat-card">
+        <span class="stat-number">{{ total() }}</span>
+        <span class="stat-label">Tâche(s) au total</span>
+      </div>
+      <div class="card stat-card">
+        <span class="stat-number accent-success">{{ terminees() }}</span>
+        <span class="stat-label">Tâche(s) terminée(s)</span>
+      </div>
+      <div class="card stat-card">
+        <span class="stat-number accent-danger">{{ enRetard().length }}</span>
+        <span class="stat-label">Tâche(s) en retard</span>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <!-- Répartition par statut -->
+      <section class="card">
+        <h2>Répartition par statut</h2>
+        @for (ligne of parStatut(); track ligne.cle) {
+          <div class="bar-row">
+            <span class="bar-label">{{ ligne.label }}</span>
+            <div class="bar-track">
+              <div class="bar-fill bar-statut" [style.width.%]="ligne.pourcentage"></div>
+            </div>
+            <span class="bar-value">{{ ligne.nombre }} ({{ ligne.pourcentage }} %)</span>
+          </div>
+        }
+      </section>
+
+      <!-- Répartition par priorité -->
+      <section class="card">
+        <h2>Répartition par priorité</h2>
+        @for (ligne of parPriorite(); track ligne.cle) {
+          <div class="bar-row">
+            <span class="pastille" [appPriorite]="$any(ligne.cle)">{{ ligne.label }}</span>
+            <div class="bar-track">
+              <div class="bar-fill bar-priorite" [style.width.%]="ligne.pourcentage"></div>
+            </div>
+            <span class="bar-value">{{ ligne.nombre }} ({{ ligne.pourcentage }} %)</span>
+          </div>
+        }
+      </section>
+    </div>
+
+    <!-- Tâches en retard -->
+    <section class="card retard-card">
+      <h2>Tâches en retard ({{ enRetard().length }})</h2>
+      @for (tache of enRetard(); track tache.id) {
+        <p class="retard-item">
+          <a [routerLink]="['/taches', tache.id]">{{ tache.titre }}</a>
+          <span> — {{ tache.statut | statut }} · échéance : {{ tache.echeance }}</span>
+        </p>
+      } @empty {
+        <p class="empty">Aucune tâche en retard. Bravo !</p>
+      }
+    </section>
+  }
+</section>

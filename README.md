@@ -1,59 +1,99 @@
-# Kanban
+# Kanban — Gestionnaire de tâches
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 19.0.5.
+Application Angular 19 : un tableau Kanban pour gérer des tâches entre 3 colonnes
+(À faire, En cours, Terminées). Projet 2 du module Framework côté client,
+ISET Béja, 2e année DSI.
 
-## Development server
+## Ce que fait l'application
 
-To start a local development server, run:
+- **Tableau** (`/tableau`) : 3 colonnes, glisser-déposer pour changer le statut
+  d'une tâche, filtres par texte et par priorité, formulaire rapide pour créer
+  une tâche.
+- **Détail tâche** (`/taches/:id`) : modifier une tâche, ajouter des
+  commentaires, voir un historique simple.
+- **Statistiques** (`/statistiques`) : nombre de tâches par statut et par
+  priorité (barres en CSS), et la liste des tâches en retard.
+- **Admin** (`/admin`) : tableau de bord — chiffres clés (total, % terminées,
+  en cours, en retard), pourcentages par statut et par priorité, tableau de
+  toutes les tâches (avec responsable et suppression) et formulaire pour
+  créer une tâche et l'attribuer à quelqu'un.
 
-```bash
-ng serve
-```
+La navigation se fait par la barre latérale sombre (Tableau, Statistiques,
+Admin) avec le nom de l'étudiant en bas.
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## Règles de gestion (appliquées dans les services)
 
-## Code scaffolding
+1. Une tâche **critique** doit avoir une **échéance**.
+2. Une tâche **terminée** ne peut plus changer de **priorité**.
+3. Un projet ne peut être supprimé que s'il ne contient **aucune tâche active**.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Comment lancer le projet
 
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
+Il faut **Node.js 20 ou 22** et npm. Deux terminaux sont nécessaires.
 
 ```bash
-ng test
+# 1. Installer les dépendances (une seule fois)
+npm install
+
+# 2. Terminal 1 : lancer la fausse API (json-server, port 3000)
+npm run api
+
+# 3. Terminal 2 : lancer l'application Angular
+npm start
 ```
 
-## Running end-to-end tests
+Puis ouvrir **http://localhost:4200** dans le navigateur.
+L'API est disponible sur **http://localhost:3000** (collections `tasks`,
+`projects`, `commentaires`, dans `db.json`).
 
-For end-to-end (e2e) testing, run:
+## Tests
 
 ```bash
-ng e2e
+npm test
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+Les tests unitaires (services, pipe, directive, validateur, composants)
+sont lancés en mode headless. Au moins 8 tests, tous doivent passer.
 
-## Additional Resources
+## Architecture
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+```
+src/app/
+├── core/
+│   ├── models/        Tache, Projet, Commentaire (interfaces TypeScript)
+│   ├── services/      TaskService, ProjectService (HttpClient + RxJS)
+│   ├── guards/        taskExistsGuard (protège /taches/:id)
+│   └── validators/    echeanceRequiseSiCritique (validateur personnalisé)
+├── shared/
+│   ├── directives/    appPriorite (pastille de couleur selon la priorité)
+│   └── pipes/         statut (affiche « À faire », « En cours », « Terminée »)
+├── features/
+│   ├── tableau/       le board Kanban (drag-and-drop CDK, filtres, ajout rapide)
+│   ├── tache-detail/  édition, commentaires, historique
+│   ├── statistiques/  compteurs et barres en CSS
+│   └── admin/         tableau de bord : chiffres clés, tableau des tâches, création + attribution
+├── app.component.*    barre latérale de navigation + zone de contenu
+├── app.routes.ts      routes en chargement différé (lazy loading)
+└── app.config.ts      routeur + HttpClient
+```
+
+- Composants **standalone**, TypeScript en mode strict, RxJS avec des
+  Observables typés.
+- **HttpClient est utilisé uniquement dans les services**, jamais dans les
+  composants.
+- Les 3 routes sont chargées en différé (`loadComponent`).
+- État local avec des **signals** et des `computed` (filtres, compteurs).
+
+## Répartition du travail (3 parties)
+
+| Partie | Contenu | Fichiers principaux |
+|---|---|---|
+| 1 — Données | Modèles, services, json-server, règles de gestion | `core/models`, `core/services`, `db.json` |
+| 2 — Tableau | Board, drag-and-drop, directive, pipe, filtres, ajout rapide | `features/tableau`, `shared/` |
+| 3 — Détail + Stats | Page détail, commentaires, historique, statistiques | `features/tache-detail`, `features/statistiques` |
+| Admin (bonus) | Tableau de bord, attribution des tâches, suppression | `features/admin`, champ `responsable` sur `Tache` |
+
+## Technologies
+
+Angular 19 (standalone, strict), TypeScript, RxJS, Angular CDK (drag-and-drop),
+json-server, CSS pur (aucune librairie de graphiques).

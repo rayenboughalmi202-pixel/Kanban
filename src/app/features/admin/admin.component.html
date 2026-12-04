@@ -1,0 +1,179 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h1>Administration</h1>
+      <p class="subtitle">Vue d'ensemble du projet, gestion des tâches et attribution aux membres de l'équipe.</p>
+    </div>
+    <a class="btn btn-secondary" routerLink="/tableau">Voir le tableau</a>
+  </header>
+
+  @if (erreurMessage()) {
+    <p class="alert alert-error" role="alert">{{ erreurMessage() }}</p>
+  }
+  @if (succesMessage()) {
+    <p class="alert alert-success" role="status">{{ succesMessage() }}</p>
+  }
+
+  @if (chargement()) {
+    <p class="loading">Chargement des tâches…</p>
+  } @else {
+    <!-- Chiffres clés -->
+    <div class="stat-grid">
+      <div class="card stat-card">
+        <span class="stat-number">{{ total() }}</span>
+        <span class="stat-label">Tâche(s) au total</span>
+      </div>
+      <div class="card stat-card">
+        <span class="stat-number accent-success">{{ pourcentageTermine() }} %</span>
+        <span class="stat-label">Tâches terminées ({{ terminees() }})</span>
+      </div>
+      <div class="card stat-card">
+        <span class="stat-number accent-warning">{{ enCours() }}</span>
+        <span class="stat-label">Tâche(s) en cours</span>
+      </div>
+      <div class="card stat-card">
+        <span class="stat-number accent-danger">{{ enRetard().length }}</span>
+        <span class="stat-label">Tâche(s) en retard</span>
+      </div>
+    </div>
+
+    <!-- Pourcentages -->
+    <div class="admin-grid">
+      <section class="card">
+        <h2>Avancement par statut</h2>
+        @for (ligne of parStatut(); track ligne.cle) {
+          <div class="bar-row">
+            <span class="bar-label">{{ ligne.label }}</span>
+            <div class="bar-track">
+              <div class="bar-fill" [style.width.%]="ligne.pourcentage"></div>
+            </div>
+            <span class="bar-value">{{ ligne.nombre }} ({{ ligne.pourcentage }} %)</span>
+          </div>
+        }
+      </section>
+      <section class="card">
+        <h2>Répartition par priorité</h2>
+        @for (ligne of parPriorite(); track ligne.cle) {
+          <div class="bar-row">
+            <span class="pastille" [appPriorite]="$any(ligne.cle)">{{ ligne.label }}</span>
+            <div class="bar-track">
+              <div class="bar-fill" [style.width.%]="ligne.pourcentage"></div>
+            </div>
+            <span class="bar-value">{{ ligne.nombre }} ({{ ligne.pourcentage }} %)</span>
+          </div>
+        }
+      </section>
+    </div>
+
+    <!-- Créer une tâche et l'attribuer -->
+    <form class="card create-form" [formGroup]="creationForm" (ngSubmit)="creerTache()">
+      <h2>Nouvelle tâche</h2>
+      <div class="form-grid">
+        <label>
+          Titre *
+          <input type="text" formControlName="titre" placeholder="Ex : Préparer la soutenance" />
+          @if (creationForm.get('titre')?.touched && creationForm.get('titre')?.invalid) {
+            <small class="field-error">Le titre est obligatoire (3 caractères minimum).</small>
+          }
+        </label>
+        <label>
+          Description
+          <input type="text" formControlName="description" placeholder="Courte description…" />
+        </label>
+        <label>
+          Responsable
+          <input type="text" formControlName="responsable" placeholder="Nom de la personne…" />
+        </label>
+        <label>
+          Projet
+          <select formControlName="projetId">
+            @for (projet of projets(); track projet.id) {
+              <option [value]="projet.id">{{ projet.nom }}</option>
+            }
+          </select>
+        </label>
+        <label>
+          Priorité
+          <select formControlName="priorite">
+            <option value="basse">Basse</option>
+            <option value="moyenne">Moyenne</option>
+            <option value="haute">Haute</option>
+            <option value="critique">Critique</option>
+          </select>
+        </label>
+        <label>
+          Statut
+          <select formControlName="statut">
+            <option value="a-faire">À faire</option>
+            <option value="en-cours">En cours</option>
+            <option value="termine">Terminée</option>
+          </select>
+        </label>
+        <label>
+          Échéance
+          <input type="date" formControlName="echeance" />
+          @if (creationForm.hasError('echeanceRequise') && creationForm.get('echeance')?.touched) {
+            <small class="field-error">Une tâche critique doit avoir une échéance.</small>
+          }
+        </label>
+        <button class="btn btn-primary" type="submit">+ Créer et attribuer</button>
+      </div>
+    </form>
+
+    <!-- Toutes les tâches -->
+    <section class="card table-card">
+      <h2>Toutes les tâches ({{ total() }})</h2>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">Tâche</th>
+              <th scope="col">Projet</th>
+              <th scope="col">Statut</th>
+              <th scope="col">Priorité</th>
+              <th scope="col">Échéance</th>
+              <th scope="col">Responsable</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (tache of taches(); track tache.id) {
+              <tr>
+                <td>
+                  <a class="cell-title" [routerLink]="['/taches', tache.id]">{{ tache.titre }}</a>
+                </td>
+                <td>{{ nomProjet(tache.projetId) }}</td>
+                <td>
+                  <span [class]="'pill pill-' + tache.statut">{{ tache.statut | statut }}</span>
+                </td>
+                <td>
+                  <span class="pastille" [appPriorite]="tache.priorite">{{ tache.priorite }}</span>
+                </td>
+                <td>
+                  @if (tache.echeance) {
+                    {{ tache.echeance | date: 'dd/MM/yyyy' }}
+                    @if (estEnRetard(tache)) {
+                      <span class="badge-retard">En retard</span>
+                    }
+                  } @else {
+                    —
+                  }
+                </td>
+                <td>{{ tache.responsable ?? '—' }}</td>
+                <td>
+                  <button class="btn btn-danger btn-sm" type="button" (click)="supprimerTache(tache)">
+                    Supprimer
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="7" class="empty">Aucune tâche pour le moment.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+</section>

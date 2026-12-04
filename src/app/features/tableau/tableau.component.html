@@ -1,0 +1,189 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h1>Tableau Kanban</h1>
+      <p class="subtitle">Glissez une carte dans une autre colonne pour changer son statut.</p>
+    </div>
+    <a class="btn btn-secondary" routerLink="/statistiques">Voir les statistiques</a>
+  </header>
+
+  @if (erreurMessage()) {
+    <p class="alert alert-error" role="alert">{{ erreurMessage() }}</p>
+  }
+
+  <!-- Formulaire rapide : créer une tâche -->
+  <form class="card quick-add" [formGroup]="ajoutForm" (ngSubmit)="ajouterTache()">
+    <h2>Nouvelle tâche</h2>
+    <div class="form-grid">
+      <label>
+        Titre *
+        <input type="text" formControlName="titre" placeholder="Ex : Préparer la soutenance" />
+        @if (ajoutForm.get('titre')?.touched && ajoutForm.get('titre')?.invalid) {
+          <small class="field-error">Le titre est obligatoire (3 caractères minimum).</small>
+        }
+      </label>
+      <label>
+        Description
+        <input type="text" formControlName="description" placeholder="Courte description…" />
+      </label>
+      <label>
+        Projet
+        <select formControlName="projetId">
+          @for (projet of projets(); track projet.id) {
+            <option [value]="projet.id">{{ projet.nom }}</option>
+          }
+        </select>
+      </label>
+      <label>
+        Priorité
+        <select formControlName="priorite">
+          <option value="basse">Basse</option>
+          <option value="moyenne">Moyenne</option>
+          <option value="haute">Haute</option>
+          <option value="critique">Critique</option>
+        </select>
+      </label>
+      <label>
+        Échéance
+        <input type="date" formControlName="echeance" />
+        @if (ajoutForm.hasError('echeanceRequise') && ajoutForm.get('echeance')?.touched) {
+          <small class="field-error">Une tâche critique doit avoir une échéance.</small>
+        }
+      </label>
+      <button class="btn btn-primary" type="submit">+ Ajouter la tâche</button>
+    </div>
+  </form>
+
+  <!-- Filtres -->
+  <div class="filters card">
+    <label class="search">
+      <span class="sr-only">Rechercher</span>
+      <input
+        type="search"
+        placeholder="Rechercher une tâche…"
+        [value]="filtreTexte()"
+        (input)="filtreTexte.set($any($event.target).value)"
+      />
+    </label>
+    <label>
+      Priorité
+      <select [value]="filtrePriorite()" (change)="filtrePriorite.set($any($event.target).value)">
+        <option value="toutes">Toutes les priorités</option>
+        <option value="basse">Basse</option>
+        <option value="moyenne">Moyenne</option>
+        <option value="haute">Haute</option>
+        <option value="critique">Critique</option>
+      </select>
+    </label>
+    <span class="filter-count">{{ tachesFiltrees().length }} tâche(s) affichée(s)</span>
+  </div>
+
+  @if (chargement()) {
+    <p class="loading">Chargement des tâches…</p>
+  } @else {
+    <!-- Board : 3 colonnes -->
+    <div class="board">
+      <section
+        class="column"
+        cdkDropList
+        #listeAFaire="cdkDropList"
+        [cdkDropListData]="aFaire()"
+        [cdkDropListConnectedTo]="[listeEnCours, listeTerminees]"
+        (cdkDropListDropped)="onDrop($event, 'a-faire')"
+      >
+        <header class="column-header">
+          <h2>{{ 'a-faire' | statut }}</h2>
+          <span class="counter">{{ aFaire().length }}</span>
+        </header>
+        @for (tache of aFaire(); track tache.id) {
+          <article class="task-card" cdkDrag [cdkDragData]="tache">
+            <div class="task-top">
+              <span class="pastille" [appPriorite]="tache.priorite">{{ tache.priorite }}</span>
+              @if (estEnRetard(tache)) {
+                <span class="badge-retard">En retard</span>
+              }
+            </div>
+            <h3>{{ tache.titre }}</h3>
+            <p class="task-desc">{{ tache.description }}</p>
+            <footer class="task-meta">
+              <span>{{ nomProjet(tache.projetId) }}</span>
+              @if (tache.echeance) {
+                <span>Échéance : {{ tache.echeance | date: 'dd/MM/yyyy' }}</span>
+              }
+            </footer>
+            <a class="task-link" [routerLink]="['/taches', tache.id]">Détails →</a>
+          </article>
+        } @empty {
+          <p class="empty">Aucune tâche dans cette colonne.</p>
+        }
+      </section>
+
+      <section
+        class="column"
+        cdkDropList
+        #listeEnCours="cdkDropList"
+        [cdkDropListData]="enCours()"
+        [cdkDropListConnectedTo]="[listeAFaire, listeTerminees]"
+        (cdkDropListDropped)="onDrop($event, 'en-cours')"
+      >
+        <header class="column-header">
+          <h2>{{ 'en-cours' | statut }}</h2>
+          <span class="counter">{{ enCours().length }}</span>
+        </header>
+        @for (tache of enCours(); track tache.id) {
+          <article class="task-card" cdkDrag [cdkDragData]="tache">
+            <div class="task-top">
+              <span class="pastille" [appPriorite]="tache.priorite">{{ tache.priorite }}</span>
+              @if (estEnRetard(tache)) {
+                <span class="badge-retard">En retard</span>
+              }
+            </div>
+            <h3>{{ tache.titre }}</h3>
+            <p class="task-desc">{{ tache.description }}</p>
+            <footer class="task-meta">
+              <span>{{ nomProjet(tache.projetId) }}</span>
+              @if (tache.echeance) {
+                <span>Échéance : {{ tache.echeance | date: 'dd/MM/yyyy' }}</span>
+              }
+            </footer>
+            <a class="task-link" [routerLink]="['/taches', tache.id]">Détails →</a>
+          </article>
+        } @empty {
+          <p class="empty">Aucune tâche dans cette colonne.</p>
+        }
+      </section>
+
+      <section
+        class="column"
+        cdkDropList
+        #listeTerminees="cdkDropList"
+        [cdkDropListData]="terminees()"
+        [cdkDropListConnectedTo]="[listeAFaire, listeEnCours]"
+        (cdkDropListDropped)="onDrop($event, 'termine')"
+      >
+        <header class="column-header">
+          <h2>{{ 'termine' | statut }}</h2>
+          <span class="counter">{{ terminees().length }}</span>
+        </header>
+        @for (tache of terminees(); track tache.id) {
+          <article class="task-card task-done" cdkDrag [cdkDragData]="tache">
+            <div class="task-top">
+              <span class="pastille" [appPriorite]="tache.priorite">{{ tache.priorite }}</span>
+            </div>
+            <h3>{{ tache.titre }}</h3>
+            <p class="task-desc">{{ tache.description }}</p>
+            <footer class="task-meta">
+              <span>{{ nomProjet(tache.projetId) }}</span>
+              @if (tache.echeance) {
+                <span>Échéance : {{ tache.echeance | date: 'dd/MM/yyyy' }}</span>
+              }
+            </footer>
+            <a class="task-link" [routerLink]="['/taches', tache.id]">Détails →</a>
+          </article>
+        } @empty {
+          <p class="empty">Aucune tâche dans cette colonne.</p>
+        }
+      </section>
+    </div>
+  }
+</section>

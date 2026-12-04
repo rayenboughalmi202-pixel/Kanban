@@ -1,0 +1,42 @@
+/* Page Statistiques : chiffres clés, barres et tâches en retard. */
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+/* Couleurs des barres : statut en bleu, priorité en bleu ciel. */
+.bar-statut {
+  background: #2563eb;
+}
+
+.bar-priorite {
+  background: #0ea5e9;
+}
+
+.retard-card {
+  margin-bottom: 8px;
+}
+
+.retard-item {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+
+.retard-item a {
+  color: #2563eb;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.retard-item a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 960px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+}
