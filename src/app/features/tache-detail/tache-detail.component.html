@@ -1,0 +1,124 @@
+<section class="page">
+  <a class="back-link" routerLink="/tableau">← Retour au tableau</a>
+
+  @if (chargement()) {
+    <p class="loading">Chargement de la tâche…</p>
+  } @else {
+    @if (tache(); as t) {
+    <header class="page-header">
+      <div>
+        <h1>{{ t.titre }}</h1>
+        <p class="subtitle">
+          {{ nomProjet(t.projetId) }} · {{ t.statut | statut }} ·
+          <span class="pastille" [appPriorite]="t.priorite">{{ t.priorite }}</span>
+        </p>
+      </div>
+      <button class="btn btn-danger" type="button" (click)="supprimer()">Supprimer la tâche</button>
+    </header>
+
+    @if (erreurMessage()) {
+      <p class="alert alert-error" role="alert">{{ erreurMessage() }}</p>
+    }
+    @if (succesMessage()) {
+      <p class="alert alert-success" role="status">{{ succesMessage() }}</p>
+    }
+
+    <div class="detail-grid">
+      <!-- Modification de la tâche -->
+      <form class="card" [formGroup]="editForm" (ngSubmit)="enregistrer()">
+        <h2>Modifier la tâche</h2>
+        <div class="form-stack">
+          <label>
+            Titre *
+            <input type="text" formControlName="titre" />
+            @if (editForm.get('titre')?.touched && editForm.get('titre')?.invalid) {
+              <small class="field-error">Le titre est obligatoire (3 caractères minimum).</small>
+            }
+          </label>
+          <label>
+            Description
+            <textarea formControlName="description" rows="3"></textarea>
+          </label>
+          <div class="form-row">
+            <label>
+              Projet
+              <select formControlName="projetId">
+                @for (projet of projets(); track projet.id) {
+                  <option [value]="projet.id">{{ projet.nom }}</option>
+                }
+              </select>
+            </label>
+            <label>
+              Priorité
+              <select formControlName="priorite">
+                <option value="basse">Basse</option>
+                <option value="moyenne">Moyenne</option>
+                <option value="haute">Haute</option>
+                <option value="critique">Critique</option>
+              </select>
+            </label>
+          </div>
+          <div class="form-row">
+            <label>
+              Statut
+              <select formControlName="statut">
+                <option value="a-faire">À faire</option>
+                <option value="en-cours">En cours</option>
+                <option value="termine">Terminée</option>
+              </select>
+            </label>
+            <label>
+              Échéance
+              <input type="date" formControlName="echeance" />
+              @if (editForm.hasError('echeanceRequise') && editForm.get('echeance')?.touched) {
+                <small class="field-error">Une tâche critique doit avoir une échéance.</small>
+              }
+            </label>
+          </div>
+          @if (t.statut === 'termine') {
+            <p class="hint">Tâche terminée : sa priorité ne peut plus être changée.</p>
+          }
+          <button class="btn btn-primary" type="submit">Enregistrer les modifications</button>
+        </div>
+      </form>
+
+      <div class="side-column">
+        <!-- Commentaires -->
+        <section class="card">
+          <h2>Commentaires ({{ commentaires().length }})</h2>
+          @for (commentaire of commentaires(); track commentaire.id) {
+            <article class="comment">
+              <p>{{ commentaire.texte }}</p>
+              <small>{{ commentaire.date | date: 'dd/MM/yyyy' }}</small>
+            </article>
+          } @empty {
+            <p class="empty">Aucun commentaire pour le moment.</p>
+          }
+          <form class="comment-form" [formGroup]="commentaireForm" (ngSubmit)="ajouterCommentaire()">
+            <label>
+              <span class="sr-only">Nouveau commentaire</span>
+              <textarea formControlName="texte" rows="2" placeholder="Écrire un commentaire…"></textarea>
+              @if (commentaireForm.get('texte')?.touched && commentaireForm.get('texte')?.invalid) {
+                <small class="field-error">Écrivez au moins 2 caractères.</small>
+              }
+            </label>
+            <button class="btn btn-primary" type="submit">Ajouter le commentaire</button>
+          </form>
+        </section>
+
+        <!-- Historique -->
+        <section class="card">
+          <h2>Historique</h2>
+          @for (entree of historique(); track $index) {
+            <p class="history-entry">
+              <span class="history-date">{{ entree.date | date: 'dd/MM/yyyy' }}</span> — {{ entree.texte }}
+            </p>
+          } @empty {
+            <p class="empty">Aucun événement enregistré.</p>
+          }
+        </section>
+      </div>
+    </div>
+    }
+  }
+</section>
