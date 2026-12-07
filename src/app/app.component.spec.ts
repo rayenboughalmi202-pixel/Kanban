@@ -44,13 +44,13 @@ describe('AppComponent', () => {
     expect(app.title).toEqual('Kanban');
   });
 
-  it('should render the sidebar navigation with Tableau, Statistiques and Admin links for an admin', async () => {
+  it('should render the sidebar navigation with Tableau and Statistiques links, without any Admin link, even for an admin', async () => {
     const fixture = await configurer();
     const compiled = fixture.nativeElement as HTMLElement;
     const links = Array.from(compiled.querySelectorAll('nav a')).map((a) => a.textContent?.trim() ?? '');
     expect(links.some((t) => t.includes('Tableau'))).toBeTrue();
     expect(links.some((t) => t.includes('Statistiques'))).toBeTrue();
-    expect(links.some((t) => t.includes('Admin'))).toBeTrue();
+    expect(links.some((t) => t.includes('Admin'))).toBeFalse();
     expect(compiled.querySelector('.user-info strong')?.textContent).toContain('Rayen Boughalmi');
     expect(compiled.querySelector('.user-info small')?.textContent).toContain('Administrateur');
   });

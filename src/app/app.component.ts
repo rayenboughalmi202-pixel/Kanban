@@ -6,8 +6,10 @@ import { AuthService } from './core/services/auth.service';
  * Coquille de l'application : barre de navigation + pied de page.
  * La barre latérale n'apparaît que quand quelqu'un est connecté
  * (la page de connexion s'affiche seule, en plein écran).
- * Elle montre le nom et le rôle de l'utilisateur connecté, cache le
- * lien Admin aux simples membres, et propose un bouton de déconnexion.
+ * Elle montre le nom et le rôle de l'utilisateur connecté et propose
+ * un bouton de déconnexion. La page Admin n'a aucun lien dans
+ * l'interface : on y accède en tapant directement /admin dans la
+ * barre d'adresse (l'admin reste masqué).
  */
 @Component({
   selector: 'app-root',

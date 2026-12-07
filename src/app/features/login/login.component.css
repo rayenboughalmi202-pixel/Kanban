@@ -63,33 +63,3 @@
   opacity: 0.6;
   cursor: wait;
 }
-
-/* Encadré des comptes de démonstration. */
-.demo-accounts {
-  margin-top: 20px;
-  padding-top: 16px;
-  border-top: 1px solid #e2e8f0;
-  font-size: 13px;
-  color: #475569;
-}
-
-.demo-accounts summary {
-  cursor: pointer;
-  font-weight: 600;
-  color: #334155;
-}
-
-.demo-accounts ul {
-  margin: 10px 0 8px;
-  padding-left: 18px;
-}
-
-.demo-accounts li {
-  margin-bottom: 6px;
-}
-
-.demo-warning {
-  margin: 0;
-  font-size: 12px;
-  color: #64748b;
-}

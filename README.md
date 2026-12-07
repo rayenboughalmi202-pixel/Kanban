@@ -27,9 +27,11 @@ ISET Béja, 2e année DSI.
   membre »** (nom, login, mot de passe, rôle) : le nouveau membre peut se
   connecter dès sa création.
 
-La navigation se fait par la barre latérale sombre (Tableau, Statistiques,
-Admin — ce dernier lien n'apparaît que pour l'admin) avec le nom, le rôle
-de l'utilisateur connecté et un bouton de déconnexion en bas.
+La navigation se fait par la barre latérale sombre (Tableau, Statistiques)
+avec le nom, le rôle de l'utilisateur connecté et un bouton de
+déconnexion en bas. La page Admin n'a **aucun lien dans l'interface** :
+l'admin y accède en tapant directement `http://localhost:4200/admin`
+dans la barre d'adresse (l'admin reste masqué).
 
 ## Comptes démo
 
