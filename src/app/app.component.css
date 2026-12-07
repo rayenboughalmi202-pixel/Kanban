@@ -123,6 +123,29 @@
   color: #94a3b8;
 }
 
+/* --- Bouton de déconnexion en bas de la barre latérale --- */
+.logout-btn {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  background: transparent;
+  color: #cbd5e1;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.logout-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
 /* --- Zone de contenu --- */
 .main {
   flex: 1;

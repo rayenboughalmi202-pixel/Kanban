@@ -1,0 +1,43 @@
+<section class="login-page">
+  <div class="card login-card">
+    <div class="login-brand">
+      <span class="brand-mark" aria-hidden="true">▦</span>
+      <h1>Kanban</h1>
+      <p class="subtitle">Connectez-vous pour voir vos tâches.</p>
+    </div>
+
+    @if (erreurMessage()) {
+      <p class="alert alert-error" role="alert">{{ erreurMessage() }}</p>
+    }
+
+    <form [formGroup]="loginForm" (ngSubmit)="seConnecter()">
+      <label>
+        Login *
+        <input type="text" formControlName="login" placeholder="Ex : rayen" autocomplete="username" />
+        @if (loginForm.get('login')?.touched && loginForm.get('login')?.invalid) {
+          <small class="field-error">Le login est obligatoire.</small>
+        }
+      </label>
+      <label>
+        Mot de passe *
+        <input type="password" formControlName="motDePasse" placeholder="Votre mot de passe" autocomplete="current-password" />
+        @if (loginForm.get('motDePasse')?.touched && loginForm.get('motDePasse')?.invalid) {
+          <small class="field-error">Le mot de passe est obligatoire.</small>
+        }
+      </label>
+      <button class="btn btn-primary btn-block" type="submit" [disabled]="envoiEnCours()">
+        {{ envoiEnCours() ? 'Connexion…' : 'Se connecter' }}
+      </button>
+    </form>
+
+    <details class="demo-accounts">
+      <summary>Comptes de démonstration</summary>
+      <ul>
+        <li><strong>Rayen Boughalmi</strong> (admin) — login <code>rayen</code> — mot de passe <code>admin123</code></li>
+        <li><strong>Rayen Achouri</strong> (membre) — login <code>achouri</code> — mot de passe <code>membre123</code></li>
+        <li><strong>Yahya Chebbi</strong> (membre) — login <code>yahya</code> — mot de passe <code>membre123</code></li>
+      </ul>
+      <p class="demo-warning">Démo scolaire : les mots de passe sont en clair dans <code>db.json</code>, sans vraie sécurité.</p>
+    </details>
+  </div>
+</section>

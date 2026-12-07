@@ -112,6 +112,9 @@ export class TacheDetailComponent implements OnInit {
       priorite: v.priorite,
       statut: v.statut,
       echeance: v.echeance || undefined,
+      // On garde le responsable : sans lui, la tâche deviendrait
+      // invisible à son membre (la visibilité se fait sur ce champ).
+      responsable: tache.responsable,
     };
     this.taskService.modifierTache(modifiee).subscribe({
       next: (sauvee) => {

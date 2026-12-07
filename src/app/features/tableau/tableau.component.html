@@ -11,6 +11,10 @@
     <p class="alert alert-error" role="alert">{{ erreurMessage() }}</p>
   }
 
+  @if (!auth.estAdmin()) {
+    <p class="alert alert-info" role="note">Vous voyez uniquement vos tâches.</p>
+  }
+
   <!-- Formulaire rapide : créer une tâche -->
   <form class="card quick-add" [formGroup]="ajoutForm" (ngSubmit)="ajouterTache()">
     <h2>Nouvelle tâche</h2>

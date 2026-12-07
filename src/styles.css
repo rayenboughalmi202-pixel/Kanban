@@ -255,6 +255,7 @@ h3 {
 
 /* --- Champs de formulaire --- */
 input[type='text'],
+input[type='password'],
 input[type='search'],
 input[type='date'],
 select,
@@ -436,6 +437,12 @@ textarea.ng-invalid.ng-touched {
   background: #f0fdf4;
   color: #15803d;
   border: 1px solid #bbf7d0;
+}
+
+.alert-info {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
 }
 
 /* --- Divers --- */

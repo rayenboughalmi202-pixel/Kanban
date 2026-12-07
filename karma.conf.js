@@ -1,6 +1,7 @@
 // Configuration Karma pour les tests unitaires.
 // Le navigateur est Chrome headless sans sandbox : sur cette machine,
-// définir CHROME_BIN=/tmp/chrome-nosandbox.sh avant « npm test ».
+// définir CHROME_BIN=/home/hatch/chromium/chrome-linux64/chrome
+// avant « npm test » (Chrome for Testing installé localement).
 // Sur le PC de Rayen, « npm test » utilise son Chrome installé.
 module.exports = function (config) {
   config.set({

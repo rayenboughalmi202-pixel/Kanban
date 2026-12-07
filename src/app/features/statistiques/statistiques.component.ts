@@ -1,6 +1,7 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Priorite, Statut, Tache } from '../../core/models/tache.model';
+import { AuthService } from '../../core/services/auth.service';
 import { TaskService } from '../../core/services/task.service';
 import { PrioriteDirective } from '../../shared/directives/priorite.directive';
 import { StatutPipe } from '../../shared/pipes/statut.pipe';
@@ -16,6 +17,8 @@ interface Repartition {
  * Page Statistiques (/statistiques) : répartition des tâches par statut
  * et par priorité, avec des barres en CSS pur (aucune librairie),
  * plus la liste des tâches en retard.
+ * Visibilité par utilisateur : l'admin voit les statistiques de toutes
+ * les tâches, un membre voit uniquement celles de ses propres tâches.
  */
 @Component({
   selector: 'app-statistiques',
@@ -26,6 +29,7 @@ interface Repartition {
 })
 export class StatistiquesComponent implements OnInit {
   private readonly taskService = inject(TaskService);
+  private readonly auth = inject(AuthService);
 
   readonly taches = signal<Tache[]>([]);
   readonly chargement = signal(true);
@@ -67,7 +71,8 @@ export class StatistiquesComponent implements OnInit {
   ngOnInit(): void {
     this.taskService.getTaches().subscribe({
       next: (taches) => {
-        this.taches.set(taches);
+        // Un membre ne voit que ses propres tâches ; l'admin voit tout.
+        this.taches.set(this.auth.tachesVisibles(taches));
         this.chargement.set(false);
       },
       error: () => {

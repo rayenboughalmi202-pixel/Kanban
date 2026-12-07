@@ -1,31 +1,36 @@
 <div class="layout">
-  <aside class="sidebar">
-    <a class="brand" routerLink="/tableau">
-      <span class="brand-mark">▦</span>
-      <span>Kanban</span>
-    </a>
-    <nav class="nav" aria-label="Navigation principale">
-      <a routerLink="/tableau" routerLinkActive="active">
-        <span class="nav-icon" aria-hidden="true">▦</span>
-        Tableau
+  @if (auth.utilisateurCourant()) {
+    <aside class="sidebar">
+      <a class="brand" routerLink="/tableau">
+        <span class="brand-mark">▦</span>
+        <span>Kanban</span>
       </a>
-      <a routerLink="/statistiques" routerLinkActive="active">
-        <span class="nav-icon" aria-hidden="true">📊</span>
-        Statistiques
-      </a>
-      <a routerLink="/admin" routerLinkActive="active">
-        <span class="nav-icon" aria-hidden="true">⚙️</span>
-        Admin
-      </a>
-    </nav>
-    <div class="user-chip">
-      <span class="avatar" aria-hidden="true">RB</span>
-      <span class="user-info">
-        <strong>Rayen Boughalmi</strong>
-        <small>2<sup>e</sup> année DSI · ISET Béja</small>
-      </span>
-    </div>
-  </aside>
+      <nav class="nav" aria-label="Navigation principale">
+        <a routerLink="/tableau" routerLinkActive="active">
+          <span class="nav-icon" aria-hidden="true">▦</span>
+          Tableau
+        </a>
+        <a routerLink="/statistiques" routerLinkActive="active">
+          <span class="nav-icon" aria-hidden="true">📊</span>
+          Statistiques
+        </a>
+        @if (auth.estAdmin()) {
+          <a routerLink="/admin" routerLinkActive="active">
+            <span class="nav-icon" aria-hidden="true">⚙️</span>
+            Admin
+          </a>
+        }
+      </nav>
+      <div class="user-chip">
+        <span class="avatar" aria-hidden="true">{{ initiales() }}</span>
+        <span class="user-info">
+          <strong>{{ auth.utilisateurCourant()?.nom }}</strong>
+          <small>{{ roleLabel() }} · 2<sup>e</sup> année DSI · ISET Béja</small>
+        </span>
+      </div>
+      <button class="logout-btn" type="button" (click)="seDeconnecter()">⎋ Déconnexion</button>
+    </aside>
+  }
 
   <main class="main">
     <router-outlet />

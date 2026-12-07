@@ -5,6 +5,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Priorite, Statut, Tache } from '../../core/models/tache.model';
 import { Projet } from '../../core/models/projet.model';
+import { AuthService } from '../../core/services/auth.service';
 import { ProjectService } from '../../core/services/project.service';
 import { TaskService } from '../../core/services/task.service';
 import { echeanceRequiseSiCritique } from '../../core/validators/echeance.validator';
@@ -18,7 +19,9 @@ import { StatutPipe } from '../../shared/pipes/statut.pipe';
  *   change son statut (et l'enregistre via le TaskService) ;
  * - filtres par texte et par priorité (signals + computed) ;
  * - formulaire rapide pour créer une tâche (formulaire réactif avec
- *   validateur personnalisé : une tâche critique doit avoir une échéance).
+ *   validateur personnalisé : une tâche critique doit avoir une échéance) ;
+ * - visibilité par utilisateur : l'admin voit toutes les tâches, un
+ *   membre voit uniquement les siennes (responsable = son nom).
  */
 @Component({
   selector: 'app-tableau',
@@ -31,6 +34,8 @@ export class TableauComponent implements OnInit {
   private readonly taskService = inject(TaskService);
   private readonly projectService = inject(ProjectService);
   private readonly fb = inject(FormBuilder);
+  /** Session de l'utilisateur connecté (rôle, nom, visibilité). */
+  protected readonly auth = inject(AuthService);
 
   /** Toutes les tâches, chargées depuis l'API. */
   readonly taches = signal<Tache[]>([]);
@@ -80,7 +85,8 @@ export class TableauComponent implements OnInit {
     this.chargement.set(true);
     this.taskService.getTaches().subscribe({
       next: (taches) => {
-        this.taches.set(taches);
+        // Un membre ne voit que ses propres tâches ; l'admin voit tout.
+        this.taches.set(this.auth.tachesVisibles(taches));
         this.chargement.set(false);
       },
       error: () => {
@@ -120,6 +126,8 @@ export class TableauComponent implements OnInit {
       priorite: v.priorite,
       statut: 'a-faire',
       echeance: v.echeance || undefined,
+      // La tâche créée est attribuée à celui qui la crée.
+      responsable: this.auth.utilisateurCourant()?.nom,
     };
     this.taskService.ajouterTache(nouvelle).subscribe({
       next: (creee) => {

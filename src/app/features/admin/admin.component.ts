@@ -4,8 +4,10 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Priorite, Statut, Tache } from '../../core/models/tache.model';
 import { Projet } from '../../core/models/projet.model';
+import { Role, Utilisateur } from '../../core/models/utilisateur.model';
 import { ProjectService } from '../../core/services/project.service';
 import { TaskService } from '../../core/services/task.service';
+import { UserService } from '../../core/services/user.service';
 import { echeanceRequiseSiCritique } from '../../core/validators/echeance.validator';
 import { PrioriteDirective } from '../../shared/directives/priorite.directive';
 import { StatutPipe } from '../../shared/pipes/statut.pipe';
@@ -27,7 +29,10 @@ interface Repartition {
  *   à quelqu'un (champ Responsable). La création passe par le
  *   TaskService : les règles de gestion s'appliquent (une tâche
  *   critique doit avoir une échéance) et la tâche apparaît aussitôt
- *   sur le tableau.
+ *   sur le tableau ;
+ * - membres de l'équipe : liste des utilisateurs et formulaire
+ *   « Ajouter un membre » (nom, login, mot de passe, rôle). Le nouveau
+ *   membre peut se connecter dès sa création.
  */
 @Component({
   selector: 'app-admin',
@@ -39,15 +44,20 @@ interface Repartition {
 export class AdminComponent implements OnInit {
   private readonly taskService = inject(TaskService);
   private readonly projectService = inject(ProjectService);
+  private readonly userService = inject(UserService);
   private readonly fb = inject(FormBuilder);
 
   /** Toutes les tâches, chargées depuis l'API. */
   readonly taches = signal<Tache[]>([]);
   /** Tous les projets, pour le formulaire et l'affichage. */
   readonly projets = signal<Projet[]>([]);
+  /** Tous les utilisateurs (membres de l'équipe). */
+  readonly utilisateurs = signal<Utilisateur[]>([]);
   readonly chargement = signal(true);
   readonly erreurMessage = signal('');
   readonly succesMessage = signal('');
+  readonly erreurMembre = signal('');
+  readonly succesMembre = signal('');
 
   /** Formulaire de création d'une tâche (avec attribution). */
   readonly creationForm = this.fb.nonNullable.group(
@@ -101,9 +111,18 @@ export class AdminComponent implements OnInit {
     });
   });
 
+  /** Formulaire d'ajout d'un membre à l'équipe (rôle par défaut : membre). */
+  readonly membreForm = this.fb.nonNullable.group({
+    nom: ['', [Validators.required, Validators.minLength(3)]],
+    login: ['', [Validators.required, Validators.minLength(3)]],
+    motDePasse: ['', [Validators.required, Validators.minLength(6)]],
+    role: ['membre' as Role, Validators.required],
+  });
+
   ngOnInit(): void {
     this.chargerTaches();
     this.projectService.getProjets().subscribe((projets) => this.projets.set(projets));
+    this.userService.getUtilisateurs().subscribe((utilisateurs) => this.utilisateurs.set(utilisateurs));
   }
 
   private chargerTaches(): void {
@@ -152,6 +171,35 @@ export class AdminComponent implements OnInit {
         });
       },
       error: (err: Error) => this.erreurMessage.set(err.message),
+    });
+  }
+
+  /** Ajoute un membre à l'équipe : il peut se connecter dès sa création. */
+  ajouterMembre(): void {
+    if (this.membreForm.invalid) {
+      this.membreForm.markAllAsTouched();
+      return;
+    }
+    const v = this.membreForm.getRawValue();
+    const login = v.login.trim();
+    if (this.utilisateurs().some((u) => u.login === login)) {
+      this.erreurMembre.set(`Le login « ${login} » existe déjà. Choisissez un autre login.`);
+      return;
+    }
+    const nouveau: Omit<Utilisateur, 'id'> = {
+      nom: v.nom.trim(),
+      login,
+      motDePasse: v.motDePasse,
+      role: v.role,
+    };
+    this.userService.ajouterUtilisateur(nouveau).subscribe({
+      next: (cree) => {
+        this.utilisateurs.update((liste) => [...liste, cree]);
+        this.erreurMembre.set('');
+        this.succesMembre.set(`Membre « ${cree.nom} » ajouté (login ${cree.login}). Il peut se connecter dès maintenant.`);
+        this.membreForm.reset({ nom: '', login: '', motDePasse: '', role: 'membre' });
+      },
+      error: (err: Error) => this.erreurMembre.set(err.message),
     });
   }
 
